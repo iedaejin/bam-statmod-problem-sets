@@ -1,0 +1,201 @@
+---
+title: "Problem Set 6 — GAMs and GAMMs"
+subtitle: "Statistical Modelling (BAM), IE University — Spring 2027"
+author: "Replace with both student names"
+output:
+  pdf_document:
+    number_sections: true
+---
+
+**Students.** Write both names before knitting.
+
+1. Name:
+2. Name:
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "#>",
+                      fig.width = 6, fig.height = 3.6, fig.align = "center", out.width = "75%")
+options(digits = 5, width = 80)
+library(mgcv)
+library(nlme)
+```
+
+**Instructions.** Work in pairs; write both names at the top, put each answer in the answer chunk, knit this `.Rmd`, and each student submits their own PDF on Blackboard. Covers sessions 23--27. This set follows the exam philosophy: interpret and justify. A number without a justification is incomplete. Short calculations are allowed; long proofs are not required. Where R is used, a hint or starter chunk is given: complete it, do not leave a blank script. Notation: additive predictor $\eta=\beta_0+\sum_j f_j(x_j)$, effective degrees of freedom $\mathrm{edf}=\mathrm{tr}(F)$. Report numbers to a sensible precision and write answers as sentences. GenAI may be used freely; end your submission with an AI use statement (tool, what it did, how you checked it).
+
+# Linear model or additive smooths?
+
+`mtcars` records fuel consumption (`mpg`) with weight (`wt`, in 1000 lb) and horsepower (`hp`). Compare
+
+- $M_L$: `mpg ~ wt + hp`
+- $M_G$: `mpg ~ s(wt) + s(hp)`, fitted by REML.
+
+```{r p1-print, echo=FALSE}
+lmfit <- lm(mpg ~ wt + hp, data = mtcars)
+gfit <- gam(mpg ~ s(wt) + s(hp), data = mtcars, method = "REML")
+print(round(coef(summary(lmfit)), 3))
+print(summary(gfit)$s.table)
+cat("AIC linear:", round(AIC(lmfit), 1), " AIC GAM:", round(AIC(gfit), 1), "\n")
+```
+
+```{r p1-plot, echo=FALSE, fig.height=3.4}
+gfit <- gam(mpg ~ s(wt) + s(hp), data = mtcars, method = "REML")
+plot(gfit, pages = 1, shade = TRUE, residuals = TRUE, pch = 19)
+```
+
+(a) Interpret the linear coefficient of `wt`. Then say what the plot of `s(wt)` adds to that interpretation.
+
+```{r answer-1, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The smooths have edf $2.34$ for `wt` and $2.50$ for `hp`. What do those numbers say about linearity?
+
+```{r answer-2, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) AIC is $156.7$ for $M_L$ and $147.6$ for $M_G$. Which model would you report for a description of these 32 cars? Justify with AIC, the edf and the plots.
+
+```{r answer-3, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(d) A classmate says: ``The GAM $R^2$ is higher, so horsepower causes fuel consumption to fall.'' Critique that sentence.
+
+```{r answer-4, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p1, eval=FALSE}
+lmfit <- lm(mpg ~ wt + hp, data = mtcars)
+gfit <- gam(mpg ~ s(wt) + s(hp), data = mtcars, method = "REML")
+# summary(gfit); plot(gfit, pages = 1, shade = TRUE)
+# AIC(lmfit, gfit)
+```
+
+# Concurvity
+
+For the additive GAM of Problem 1, `concurvity(gfit)` reports an observed concurvity of about $0.68$ for both `s(wt)` and `s(hp)`.
+
+(a) In words, what is concurvity? How is it analogous to collinearity in a linear model?
+
+```{r answer-5, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Does concurvity of $0.68$ mean that the GAM is unusable? What can still be interpreted, and what becomes unstable?
+
+```{r answer-6, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) Why can two smooth terms be concurved even if the raw correlation of `wt` and `hp` is not $\pm 1$?
+
+```{r answer-7, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p2, eval=FALSE}
+gfit <- gam(mpg ~ s(wt) + s(hp), data = mtcars, method = "REML")
+# concurvity(gfit)
+# cor(mtcars$wt, mtcars$hp)
+```
+
+# Additive smooths or a tensor interaction?
+
+A second GAM adds a tensor interaction:
+
+`mpg ~ s(wt) + s(hp) + ti(wt, hp)`
+
+```{r p3-print, echo=FALSE}
+g_add <- gam(mpg ~ s(wt) + s(hp), data = mtcars, method = "REML")
+g_ti <- gam(mpg ~ s(wt) + s(hp) + ti(wt, hp), data = mtcars, method = "REML")
+print(summary(g_ti)$s.table)
+cat("AIC additive:", round(AIC(g_add), 2), " AIC tensor:", round(AIC(g_ti), 2), "\n")
+```
+
+(a) What extra question does `ti(wt, hp)` ask, compared with the additive model?
+
+```{r answer-8, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) In the tensor fit, `s(wt)` and `s(hp)` have edf near $1$, and `ti(wt, hp)` has edf $1$ with $p=0.001$. AIC falls from $147.62$ to $145.79$. How do you read that combination?
+
+```{r answer-9, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) Would you report the additive GAM or the tensor GAM for these data? Give one reason to be cautious with $n=32$.
+
+```{r answer-10, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p3, eval=FALSE}
+g_add <- gam(mpg ~ s(wt) + s(hp), data = mtcars, method = "REML")
+g_ti  <- gam(mpg ~ s(wt) + s(hp) + ti(wt, hp), data = mtcars, method = "REML")
+# summary(g_ti); AIC(g_add, g_ti)
+```
+
+# A GAMM for orthodontic growth
+
+`Orthodont` has only four ages: 8, 10, 12 and 14. The GAMM
+
+`gamm(distance ~ s(age, k = 4) + Sex, random = list(Subject = ~ 1))`
+
+returns edf $1$ for `s(age)`.
+
+(a) Why must `k` be at most $4$ here? What would go wrong with the default `k = 10`?
+
+```{r answer-11, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The estimated smooth has edf $1$. What does that say about the age effect in these data? Does edf $1$ prove that growth is linear at every age from 8 to 14 in the population?
+
+```{r answer-12, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) Why is the random intercept still needed, even if the age effect is linear?
+
+```{r answer-13, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p4, eval=FALSE}
+# Orthodont$age has unique values 8, 10, 12, 14
+fit <- gamm(distance ~ s(age, k = 4) + Sex, random = list(Subject = ~ 1), data = Orthodont)
+# summary(fit$gam)
+```
+
+# Critique a GAM report
+
+A report says: ``We fitted `gam(mpg ~ s(wt) + s(hp))`. Both smooths were significant, so weight and horsepower have nonlinear causal effects. Concurvity can be ignored because the model is additive.''
+
+(a) Identify three errors.
+
+```{r answer-14, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Write a corrected paragraph of about 80 words.
+
+```{r answer-15, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# AI use statement
+
+```{r answer-ai, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```

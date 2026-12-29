@@ -1,0 +1,154 @@
+---
+title: "Problem Set 0 — Working with Rmd files"
+subtitle: "Statistical Modelling (BAM), IE University — Spring 2027"
+author: "Replace with both student names"
+output:
+  pdf_document:
+    number_sections: true
+---
+
+**Students.** Write both names before knitting.
+
+1. Name:
+2. Name:
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "#>",
+                      fig.width = 6, fig.height = 3.6, fig.align = "center", out.width = "75%")
+options(digits = 5, width = 80)
+```
+
+**What this file is.** This is an R Markdown file. It mixes ordinary text, maths such as $\bar y$, and R code chunks. When you click **Knit**, R runs every chunk and writes a PDF. From Problem Set 1 onwards you will receive a file like this, fill in the answers, knit it, and submit the PDF.
+
+**How to work.** Work in pairs. Write both names at the top. Put each answer in the answer chunk. Knit this `.Rmd`. Each student submits their own PDF on Blackboard. Submit the PDF, not the `.Rmd`. If knitting fails, read the first error: it is usually a missing quote, a missing parenthesis, or a package that is not installed. A number without a sentence of interpretation is incomplete. GenAI may be used freely; end with an AI use statement (tool, what it did, how you checked it).
+
+The examples below are the ones on the Session 1 and Session 2 slides. The data are already in R: `discoveries` and `nhtemp` are in the base package `datasets`.
+
+# Knit once before you answer anything
+
+A code chunk starts with three backticks and `{r}` and ends with three backticks. The setup chunk above is hidden in the PDF. The next chunk is visible: `echo=TRUE` means the PDF shows both the code and the result.
+
+```{r first-knit}
+2 + 2
+```
+
+(a) Knit this file now, before editing any answer. Confirm that the PDF shows the number 4 under the chunk above.
+
+```{r answer-1, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Replace the author line in the YAML header, and the two Name lines, with both student names. Knit again. What changed on the first page?
+
+```{r answer-2, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# Discoveries: the Session 1 slide example
+
+The Session 1 slides use `discoveries`: the number of great discoveries in each year from 1860 to 1959. The slides report $\bar y=3.10$ and $s^2=5.08$.
+
+```{r discoveries-data, echo=FALSE, comment=NA, fig.height=3.4}
+writeLines(strwrap(paste(as.numeric(discoveries), collapse = " "), width = 72))
+yrs <- 1860:1959
+op <- par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+plot(discoveries, ylab = "discoveries", main = "Series")
+barplot(as.numeric(discoveries), names.arg = ifelse(yrs %% 20 == 0, yrs, ""),
+        xlab = "Year", ylab = "discoveries", col = "#002C8B", border = NA,
+        main = "Bars")
+par(op)
+```
+
+(a) Run the starter chunk below, or complete it. Report $n$, $\bar y$ and $s^2$. Check that you recover the slide values.
+
+```{r hint-discoveries, eval=FALSE}
+y <- as.numeric(discoveries)
+# length(y); mean(y); var(y)
+```
+
+```{r answer-3, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The Poisson model says that the variance equals the mean. Compare $\bar y$ and $s^2$ for these data. What does the Session 1 slide conclude?
+
+```{r answer-4, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) Reproduce the time plot and the bar chart of `discoveries` by year in an answer chunk. In one sentence, say whether the series looks like independent Poisson noise around a constant mean.
+
+**Hint.** `barplot(as.numeric(discoveries))` draws one bar per year.
+
+```{r answer-5, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# A five-year Poisson sample from the slides
+
+Session 1, Your turn 3, uses the counts $y=(2,0,3,1,4)$, assumed iid Poisson$(\lambda)$.
+
+(a) Compute $\hat\lambda=\bar y$ and $\mathrm{se}(\hat\lambda)=\sqrt{\hat\lambda/n}$. Interpret $\hat\lambda$ in the units of the problem.
+
+```{r hint-five, eval=FALSE}
+y <- c(2, 0, 3, 1, 4)
+# mean(y); sqrt(mean(y) / length(y)); var(y)
+```
+
+```{r answer-6, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Compare the sample mean and the sample variance. Is a Poisson model supported by these five numbers alone? Say why a sample of size 5 is weak evidence.
+
+```{r answer-7, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# New Haven temperatures: the Session 2 slide example
+
+The Session 2 slides plot `nhtemp`, the annual mean temperature in New Haven from 1912 to 1971, and ask whether a constant mean is adequate.
+
+```{r nhtemp-data, echo=FALSE, comment=NA, fig.height=3.2}
+writeLines(strwrap(paste(as.numeric(nhtemp), collapse = " "), width = 72))
+plot(nhtemp, type = "o", pch = 19, cex = 0.6,
+     xlab = "Year", ylab = "Mean annual temperature (deg F)")
+```
+
+(a) Compute $n$, the first year, the last year and $\bar y$. Report the mean in degrees Fahrenheit.
+
+```{r hint-nhtemp, eval=FALSE}
+# length(nhtemp); start(nhtemp); end(nhtemp); mean(nhtemp)
+```
+
+```{r answer-8, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Look at the printed plot. Does a constant-mean model look adequate as a description of the whole period? Answer in two or three sentences.
+
+```{r answer-9, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# How to submit
+
+A correct submission is a PDF produced by knitting this file. The PDF must show both names, the R code you ran, the numerical output, and the written answers. Each student uploads that PDF on Blackboard.
+
+(a) After a successful knit, which file do you upload to Blackboard?
+
+```{r answer-10, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) A classmate sends only the `.Rmd`, with the answers typed in the chunks, and does not knit. Why is that not a complete submission?
+
+```{r answer-11, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# AI use statement
+
+```{r answer-ai, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```

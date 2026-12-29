@@ -1,0 +1,191 @@
+---
+title: "Problem Set 5 — Smoothing"
+subtitle: "Statistical Modelling (BAM), IE University — Spring 2027"
+author: "Replace with both student names"
+output:
+  pdf_document:
+    number_sections: true
+---
+
+**Students.** Write both names before knitting.
+
+1. Name:
+2. Name:
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "#>",
+                      fig.width = 6, fig.height = 3.6, fig.align = "center", out.width = "75%")
+options(digits = 5, width = 80)
+library(MASS)
+library(mgcv)
+```
+
+**Instructions.** Work in pairs; write both names at the top, put each answer in the answer chunk, knit this `.Rmd`, and each student submits their own PDF on Blackboard. Covers sessions 20--22. This set follows the exam philosophy: interpret and justify. A number without a justification is incomplete. Short calculations are allowed; long proofs are not required. Where R is used, a hint or starter chunk is given: complete it, do not leave a blank script. Notation: a linear smoother is $\hat{\boldsymbol f}=S\boldsymbol y$, with $\mathrm{edf}=\mathrm{tr}(S)$. Report numbers to a sensible precision and write answers as sentences. GenAI may be used freely; end your submission with an AI use statement (tool, what it did, how you checked it).
+
+# Why a straight line fails
+
+`MASS::mcycle` records head acceleration (`accel`, in g) against time (`times`, in milliseconds) after a simulated motorcycle crash ($n=133$).
+
+```{r p1-plot, echo=FALSE, fig.height=3.4}
+fit <- lm(accel ~ times, data = mcycle)
+plot(accel ~ times, data = mcycle, pch = 19, col = "#002C8B",
+     xlab = "Time (ms)", ylab = "Acceleration (g)")
+abline(fit, col = "#D2463C", lwd = 2)
+```
+
+(a) The linear fit has $R^2=0.088$ and slope $1.09$. Interpret those two numbers. Why is a small $R^2$ not, by itself, the reason the line is inadequate?
+
+```{r answer-1, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Describe the shape in the scatterplot in words. Which feature of that shape can a straight line not capture?
+
+```{r answer-2, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) A classmate says: ``The slope is significant, so the linear model is the right summary.'' Critique that sentence.
+
+```{r answer-3, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p1, eval=FALSE}
+plot(accel ~ times, data = mcycle)
+fit <- lm(accel ~ times, data = mcycle)
+# summary(fit); abline(fit)
+```
+
+# Loess span and the bias--variance trade-off
+
+Three loess fits of the motorcycle data use spans $0.2$, $0.5$ and $0.8$.
+
+```{r p2-plot, echo=FALSE, fig.height=3.6}
+plot(accel ~ times, data = mcycle, pch = 19, col = "grey70",
+     xlab = "Time (ms)", ylab = "Acceleration (g)")
+spans <- c(0.2, 0.5, 0.8)
+cols <- c("#D2463C", "#002C8B", "#2E7D32")
+for (i in seq_along(spans)) {
+  lines(mcycle$times, fitted(loess(accel ~ times, data = mcycle, span = spans[i])),
+        col = cols[i], lwd = 2)
+}
+legend("bottomright", legend = paste("span", spans), col = cols, lwd = 2, bty = "n")
+```
+
+```{r p2-print, echo=FALSE}
+out <- lapply(c(0.2, 0.5, 0.8), function(sp) {
+  lo <- loess(accel ~ times, data = mcycle, span = sp)
+  c(span = sp, edf = lo$trace.hat, rss = sum(resid(lo)^2))
+})
+print(round(do.call(rbind, out), 2))
+```
+
+(a) Which span is the most wiggly fit? Use both the plot and the effective degrees of freedom.
+
+```{r answer-4, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) As the span increases, what happens to bias and to variance? Answer in terms of the smoother, not only in terms of the residual sum of squares.
+
+```{r answer-5, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) Span $0.8$ has the smallest effective degrees of freedom and the largest residual sum of squares. Why is the residual sum of squares not a valid criterion for choosing the span?
+
+```{r answer-6, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(d) Which span would you report for a description of the crash pulse, and why? A number without that justification is incomplete.
+
+```{r answer-7, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p2, eval=FALSE}
+lo <- loess(accel ~ times, data = mcycle, span = 0.5)
+# lo$trace.hat is the approximate edf; sum(resid(lo)^2) is the RSS
+# lines(mcycle$times, fitted(lo))
+```
+
+# A penalised spline and effective degrees of freedom
+
+A GAM with a penalised spline of `times` is fitted by REML:
+
+```{r p3-print, echo=FALSE}
+fitg <- gam(accel ~ s(times, k = 20), data = mcycle, method = "REML")
+print(summary(fitg)$s.table)
+cat("Total edf:", round(sum(fitg$edf), 2), "\n")
+cat("AIC linear:", round(AIC(lm(accel ~ times, mcycle)), 1),
+    " AIC GAM:", round(AIC(fitg), 1), "\n")
+```
+
+(a) The smooth has edf $12.2$. Interpret that number. Why is it not an integer?
+
+```{r answer-8, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) AIC is $1402$ for the linear model and $1222$ for the GAM. What comparison is AIC making here? Does the AIC difference prove that the GAM is the true mean?
+
+```{r answer-9, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) The $p$-value for `s(times)` is essentially zero. What null hypothesis does that test address? Why is it not a test that the mean is linear in every scientific sense?
+
+```{r answer-10, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p3, eval=FALSE}
+fitg <- gam(accel ~ s(times, k = 20), data = mcycle, method = "REML")
+# summary(fitg); AIC(fitg); plot(fitg)
+# linear comparison: AIC(lm(accel ~ times, data = mcycle))
+```
+
+# Polynomial versus spline
+
+(a) A degree-10 polynomial can also produce a wiggly curve for `mcycle`. Give two reasons a penalised spline is usually preferred to a high-degree polynomial for this scatterplot.
+
+```{r answer-11, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) What does the penalty $\lambda$ control in a P-spline? What happens to the fit as $\lambda\to 0$ and as $\lambda\to\infty$?
+
+```{r answer-12, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) Near the first and last observed times, a local smoother can be more biased than in the middle. Why? Does a regression spline automatically remove that boundary problem?
+
+```{r answer-13, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.** You do not need a new fit. Use the definitions from sessions 20--22.
+
+# Communicate the crash pulse
+
+In about 120 words, explain to an engineer who has not taken this course what the linear fit misses, what a smooth fit is doing, and one limitation of the smooth fit. Do not use the words ``edf'', ``REML'' or ``loess''.
+
+
+```{r answer-14, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# AI use statement
+
+```{r answer-ai, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```

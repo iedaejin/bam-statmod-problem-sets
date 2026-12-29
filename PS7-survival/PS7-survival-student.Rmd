@@ -1,0 +1,191 @@
+---
+title: "Problem Set 7 — Survival analysis"
+subtitle: "Statistical Modelling (BAM), IE University — Spring 2027"
+author: "Replace with both student names"
+output:
+  pdf_document:
+    number_sections: true
+---
+
+**Students.** Write both names before knitting.
+
+1. Name:
+2. Name:
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "#>",
+                      fig.width = 6, fig.height = 3.6, fig.align = "center", out.width = "75%")
+options(digits = 5, width = 80)
+library(survival)
+```
+
+**Instructions.** Work in pairs; write both names at the top, put each answer in the answer chunk, knit this `.Rmd`, and each student submits their own PDF on Blackboard. Covers sessions 28--29. This set follows the exam philosophy: interpret and justify. A number without a justification is incomplete. Short calculations are allowed; long proofs are not required. Where R is used, a hint or starter chunk is given: complete it, do not leave a blank script. In `survival::lung`, `status` is $1$ for censored and $2$ for dead. Interpret every number in context, with units, and say which assumption each conclusion depends on. GenAI may be used freely; end your submission with an AI use statement (tool, what it did, how you checked it).
+
+# Censoring and Kaplan--Meier curves
+
+The `lung` data record survival of patients with advanced lung cancer. There are $228$ patients and $165$ deaths.
+
+```{r p1-print, echo=FALSE, fig.height=3.6}
+print(survfit(Surv(time, status == 2) ~ 1, data = lung))
+print(survfit(Surv(time, status == 2) ~ sex, data = lung))
+km <- survfit(Surv(time, status == 2) ~ sex, data = lung)
+plot(km, col = c("#002C8B", "#D2463C"), lwd = 2, mark.time = TRUE,
+     xlab = "Days", ylab = "Estimated survival")
+legend("topright", legend = c("Male", "Female"), col = c("#002C8B", "#D2463C"),
+       lwd = 2, bty = "n")
+```
+
+(a) Why is `status == 2` the event indicator? What would go wrong if censored times were treated as deaths, or if censored patients were deleted?
+
+```{r answer-1, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The overall median survival is $310$ days, with interval $(285,\ 363)$. Interpret the median and the interval. Why is the median preferred to the mean here?
+
+```{r answer-2, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) The estimated median is $270$ days for men and $426$ days for women. What can you say from the two medians alone? What can you not say?
+
+```{r answer-3, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(d) The tick marks on the curves are censoring times. Why do the curves become less reliable in the right-hand tail?
+
+```{r answer-4, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p1, eval=FALSE}
+# In lung, status 1 = censored, 2 = dead.
+km <- survfit(Surv(time, status == 2) ~ sex, data = lung)
+# print(km); plot(km, mark.time = TRUE)
+```
+
+# The log-rank comparison
+
+```{r p2-print, echo=FALSE}
+print(survdiff(Surv(time, status == 2) ~ sex, data = lung))
+```
+
+(a) The log-rank statistic is $10.3$ on $1$ degree of freedom, $p=0.001$. What null hypothesis is being tested?
+
+```{r answer-5, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Men have $112$ deaths and $91.6$ expected deaths. Interpret the sign of observed minus expected.
+
+```{r answer-6, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) The log-rank test does not estimate a hazard ratio. What extra assumption, and what extra model, are needed to report a single hazard ratio?
+
+```{r answer-7, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# A Cox model
+
+One patient has missing `ph.ecog`. The complete-case Cox fit is
+
+```{r p3-print, echo=FALSE}
+d <- na.omit(lung[, c("time", "status", "sex", "age", "ph.ecog")])
+cx <- coxph(Surv(time, status == 2) ~ sex + age + ph.ecog, data = d)
+print(round(coef(summary(cx)), 4))
+print(round(exp(cbind(HR = coef(cx), confint(cx))), 3))
+```
+
+(a) Interpret the hazard ratio $0.575$ for `sex`, with its interval $(0.414,\ 0.799)$. In `lung`, `sex` is $1$ for male and $2$ for female, and the coefficient is for a one-unit increase.
+
+```{r answer-8, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The hazard ratio for age is $1.011$ with interval $(0.993,\ 1.030)$. Interpret the point estimate. Does the interval support an age effect in this adjusted model?
+
+```{r answer-9, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) Interpret the hazard ratio $1.59$ for `ph.ecog`. What does ``holding sex and age fixed'' mean in a Cox model?
+
+```{r answer-10, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(d) Why is a Cox hazard ratio not a ratio of median survival times?
+
+```{r answer-11, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p3, eval=FALSE}
+d <- na.omit(lung[, c("time", "status", "sex", "age", "ph.ecog")])
+cx <- coxph(Surv(time, status == 2) ~ sex + age + ph.ecog, data = d)
+# summary(cx); exp(cbind(HR = coef(cx), confint(cx)))
+```
+
+# Checking proportional hazards
+
+```{r p4-print, echo=FALSE}
+d <- na.omit(lung[, c("time", "status", "sex", "age", "ph.ecog")])
+cx <- coxph(Surv(time, status == 2) ~ sex + age + ph.ecog, data = d)
+print(cox.zph(cx))
+```
+
+(a) The global test has $p=0.22$. What does that test check? Does $p=0.22$ prove that proportional hazards holds?
+
+```{r answer-12, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The sex-specific Kaplan--Meier curves separate early and remain apart. Is that pattern compatible with a constant hazard ratio? Explain without equating ``curves that separate'' with ``hazards that are not proportional''.
+
+```{r answer-13, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) Suppose a later analysis found a clear violation for `ph.ecog`. Name two modelling responses that stay within this course, and say what each one changes.
+
+```{r answer-14, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p4, eval=FALSE}
+d <- na.omit(lung[, c("time", "status", "sex", "age", "ph.ecog")])
+cx <- coxph(Surv(time, status == 2) ~ sex + age + ph.ecog, data = d)
+# cox.zph(cx); plot(cox.zph(cx))
+```
+
+# Critique an abstract
+
+An abstract says: ``Female patients lived 156 days longer than male patients. The Cox model proves that being female causes a 42.5\% reduction in mortality. Patients with missing ECOG scores were removed, so the analysis is unbiased.''
+
+(a) Identify three errors. The figure $156$ is $426-270$, and $42.5\%$ is $1-0.575$.
+
+```{r answer-15, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Rewrite the abstract in about 80 words.
+
+```{r answer-16, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# AI use statement
+
+```{r answer-ai, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```

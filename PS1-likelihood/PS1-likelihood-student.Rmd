@@ -1,0 +1,196 @@
+---
+title: "Problem Set 1 — Likelihood"
+subtitle: "Statistical Modelling (BAM), IE University — Spring 2027"
+author: "Replace with both student names"
+output:
+  pdf_document:
+    number_sections: true
+---
+
+**Students.** Write both names before knitting.
+
+1. Name:
+2. Name:
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "#>",
+                      fig.width = 6, fig.height = 3.6, fig.align = "center", out.width = "75%")
+options(digits = 5, width = 80)
+library(MASS)
+```
+
+**Instructions.** Work in pairs; write both names at the top, put each answer in the answer chunk, knit this `.Rmd`, and each student submits their own PDF on Blackboard. Covers sessions 1--4. This set follows the exam philosophy: interpret and justify. A number without a justification is incomplete. Short calculations are allowed; long proofs are not required. Where R is used, a hint or starter chunk is given: complete it, do not leave a blank script. Code that is already shown may be used as a starting point. The data used below are printed on this sheet. They are also built into R: `warpbreaks` and `Nile` are in the base package `datasets`, which is loaded by default. Unless a problem says otherwise, use $\alpha=0.05$. Report numbers to a sensible precision and write answers as sentences. GenAI may be used freely; end your submission with an AI use statement (tool, what it did, how you checked it).
+
+# Poisson counts: warp breaks
+
+The data set `warpbreaks` records the number of breaks in 54 specimens of wool. A first analyst treats the 54 counts as iid $\mathrm{Poisson}(\lambda)$. The counts, in the order stored in R, are:
+
+```{r p1-data, echo=FALSE, comment=NA}
+writeLines(strwrap(paste(warpbreaks$breaks, collapse = " "), width = 72))
+```
+
+(a) The Poisson MLE is $\hat\lambda=\bar y$ and $\mathrm{se}(\hat\lambda)=\sqrt{\hat\lambda/n}$. Compute both for these data. Interpret $\hat\lambda$ in the units of the problem.
+
+```{r answer-1, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Report a 95\% Wald interval for $\lambda$ and interpret it as a statement about the mean number of breaks per specimen.
+
+```{r answer-2, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) The Poisson model says that the variance equals the mean. Compare the sample mean and the sample variance. Then fit the intercept-only Poisson GLM and compute the Pearson statistic $\sum_i (y_i-\hat\lambda)^2/\hat\lambda$. What does this imply for the Wald interval in (b)?
+
+```{r answer-3, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(d) A colleague writes: ``The Wald interval is narrow, so the Poisson model is adequate.'' Critique that sentence.
+
+```{r answer-4, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.** Complete the starter. `glm(..., family = poisson)` fits the intercept-only model if the formula is `breaks ~ 1`. The Pearson residuals are `residuals(fit, type = "pearson")`.
+
+```{r hint-p1, eval=FALSE}
+y <- warpbreaks$breaks
+n <- length(y)
+c(n = n, mean = mean(y), var = var(y), phi_raw = var(y) / mean(y))
+# Wald interval: mean(y) +/- 1.96 * sqrt(mean(y) / n)
+fit <- glm(breaks ~ 1, family = poisson, data = warpbreaks)
+# pearson <- sum(residuals(fit, type = "pearson")^2)
+```
+
+# A small binomial sample
+
+In a pilot inspection, 3 of 30 items fail. Let $Y\sim\mathrm{Bin}(30,p)$.
+
+(a) Compute $\hat p$ and the 95\% Wald interval $\hat p\pm 1.96\sqrt{\hat p(1-\hat p)/n}$. What is wrong with the lower endpoint?
+
+```{r answer-5, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Compute a 95\% interval that does not rely on the Wald approximation. You may use an exact binomial interval or a likelihood-ratio interval.
+
+```{r answer-6, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) Which interval would you report, and why? A number without that justification is incomplete.
+
+```{r answer-7, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.** `binom.test(3, 30)$conf.int` gives the Clopper--Pearson interval. For a likelihood-ratio interval, the values of $p$ with $\ell(p)\ge \ell(\hat p)-\frac12\chi^2_{1;0.95}$ can be found with `uniroot`.
+
+```{r hint-p2, eval=FALSE}
+x <- 3; n <- 30; p_hat <- x / n
+se <- sqrt(p_hat * (1 - p_hat) / n)
+# Wald: p_hat +/- 1.96 * se
+binom.test(x, n)$conf.int
+# LR: maximise the binomial log-likelihood, then uniroot on each side of p_hat
+```
+
+# The Nile as a modelling approximation
+
+The series `Nile` contains the annual flow of the river Nile at Aswan, 1871--1970 ($n=100$). A first analyst proposes $y_i\stackrel{iid}{\sim}N(\mu,\sigma^2)$. The yearly flows, from 1871 to 1970, are:
+
+```{r p3-data, echo=FALSE, comment=NA, fig.height=3.2}
+writeLines(strwrap(paste(as.numeric(Nile), collapse = " "), width = 72))
+op <- par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+plot(Nile, main = "Nile flow", ylab = "flow")
+acf(as.numeric(Nile), main = "ACF")
+par(op)
+```
+
+(a) Use the printed series, or reproduce the plot and the autocorrelation function. Which assumption of the iid normal model does the figure call into question?
+
+```{r answer-8, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Compute $\hat\mu=\bar y$ and the iid standard error $\hat\sigma/\sqrt n$, using the MLE $\hat\sigma^2=\frac1n\sum(y_i-\bar y)^2$. The lag-1 autocorrelation is $r_1$. For a stationary series the variance of $\bar y$ is inflated by about $(1+\rho)/(1-\rho)$. Use $r_1$ for $\rho$ and report the corrected standard error. Interpret the difference.
+
+```{r answer-9, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) A second analyst fits two means, 1871--1898 and 1899--1970, with a common variance. Compare the AIC of the two models. Why is a $\chi^2_1$ likelihood-ratio test not an honest comparison here?
+
+```{r answer-10, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(d) In about 120 words, explain to a non-statistician why a single average flow is an overconfident summary of the whole period, and mention one limitation of the two-mean analysis.
+
+```{r answer-11, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.** The series and the two figures are printed above. To reproduce them: `plot(Nile)` and `acf(as.numeric(Nile))`. The year index is `time(Nile)`. AIC for a normal model with $k$ mean/variance parameters is $-2\ell+2k$.
+
+```{r hint-p3, eval=FALSE}
+y <- as.numeric(Nile); n <- length(y)
+plot(Nile); acf(y)
+mu <- mean(y); s2 <- mean((y - mu)^2)
+# se_iid <- sqrt(s2 / n)
+# r1 <- acf(y, plot = FALSE)$acf[2]
+# se_corr <- se_iid * sqrt((1 + r1) / (1 - r1))
+pre <- time(Nile) < 1899
+# two means: mean(y[pre]), mean(y[!pre]); pooled MLE variance; log-likelihood; AIC
+```
+
+# Three analyses of the same Poisson sample
+
+A laboratory records $n=20$ independent counts with total $46$. Under $Y_i\stackrel{iid}{\sim}\mathrm{Poisson}(\lambda)$ the MLE is $\hat\lambda=2.30$. Three 95\% intervals for $\lambda$ are reported:
+
+| Method | Interval |
+|---|---|
+| Wald, using $\mathrm{se}=\sqrt{\hat\lambda/n}$ | $(1.64,\ 2.96)$ |
+| Score, inverting the score test | $(1.72,\ 3.04)$ |
+| Likelihood ratio | $(1.70,\ 3.03)$ |
+
+(a) Check the Wald interval from $\hat\lambda=2.30$ and $n=20$.
+
+```{r answer-12, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The three intervals are close. Does that mean the Wald interval is always safe for a Poisson mean? Refer to Problem 1.
+
+```{r answer-13, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) A report says: ``All three intervals exclude $2$, so $\lambda=2$ is rejected at 5\%.'' Look at the intervals. Is the sentence correct? What should the report say instead?
+
+```{r answer-14, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# Critique two short analyses
+
+Read each paragraph. Say what is wrong, and write one corrected sentence that a careful analyst could defend.
+
+(a) ``We fitted a Poisson model to the warp-break counts. The $p$-value for $H_0:\lambda=25$ was below $0.05$, so wool type causes the breaks. The 95\% Wald interval was $(26.7,\ 29.6)$, which proves that the Poisson model fits.''
+
+```{r answer-15, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) ``For the Nile we computed a 95\% interval $919\pm 1.96\times 16.8$. Because $n=100$ is large, the central limit theorem makes the independence assumption unnecessary.''
+
+```{r answer-16, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# AI use statement
+
+```{r answer-ai, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```

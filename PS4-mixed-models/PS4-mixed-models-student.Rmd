@@ -1,0 +1,194 @@
+---
+title: "Problem Set 4 — Mixed Models"
+subtitle: "Statistical Modelling (BAM), IE University — Spring 2027"
+author: "Replace with both student names"
+output:
+  pdf_document:
+    number_sections: true
+---
+
+**Students.** Write both names before knitting.
+
+1. Name:
+2. Name:
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "#>",
+                      fig.width = 6, fig.height = 3.6, fig.align = "center", out.width = "75%")
+options(digits = 5, width = 80)
+library(lme4)
+library(nlme)
+```
+
+**Instructions.** Work in pairs; write both names at the top, put each answer in the answer chunk, knit this `.Rmd`, and each student submits their own PDF on Blackboard. Covers sessions 15--19. This set follows the exam philosophy: interpret and justify. A number without a justification is incomplete. Short calculations are allowed; long proofs are not required. Where R is used, a hint or starter chunk is given: complete it, do not leave a blank script. Course notation: $\mathrm{ICC}=\sigma_b^2/(\sigma_b^2+\sigma^2)$; fixed effects are estimated, random effects are predicted. Report numbers to a sensible precision and write answers as sentences. GenAI may be used freely; end your submission with an AI use statement (tool, what it did, how you checked it).
+
+# Orthodontic growth: a random intercept
+
+`nlme::Orthodont` records the orthodontic distance of 27 children at ages 8, 10, 12 and 14. Sex is constant within child. The REML fit is
+
+```{r p1-print, echo=FALSE}
+fit <- lmer(distance ~ age + Sex + (1 | Subject), data = Orthodont, REML = TRUE)
+print(VarCorr(fit), digits = 3)
+print(round(coef(summary(fit)), 3))
+```
+
+(a) Interpret the coefficient of `age` and the coefficient of `SexFemale`.
+
+```{r answer-1, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The subject standard deviation is $1.81$ and the residual standard deviation is $1.43$. Compute the ICC and interpret it. Why would treating the 108 rows as independent be wrong?
+
+```{r answer-2, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) The Wald interval for the age slope is $(0.539,\ 0.781)$. Interpret it. Does the interval describe a typical child, or the population mean growth curve?
+
+```{r answer-3, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(d) OLS and the mixed model give the same age slope, $0.660$. The standard errors are $0.098$ (OLS) and $0.062$ (mixed model). A classmate concludes that the mixed model is unnecessary because the slopes agree. Critique that conclusion, and explain why the two standard errors can differ.
+
+```{r answer-4, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p1, eval=FALSE}
+fit <- lmer(distance ~ age + Sex + (1 | Subject), data = Orthodont, REML = TRUE)
+# VarCorr(fit); as.data.frame(VarCorr(fit))
+# confint(fit, method = "Wald")
+# ICC: sigma_b^2 / (sigma_b^2 + sigma^2)
+```
+
+# Sleep deprivation: a random slope
+
+`lme4::sleepstudy` records reaction time on days 0 to 9 of sleep deprivation for 18 subjects. Compare a random-intercept model with a random-intercept-and-slope model. Both are fitted by ML for the comparison.
+
+```{r p2-print, echo=FALSE}
+m0 <- lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy, REML = FALSE)
+m1 <- lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy, REML = FALSE)
+print(anova(m0, m1))
+fit <- lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy, REML = TRUE)
+print(VarCorr(fit), digits = 3)
+print(round(coef(summary(fit)), 2))
+```
+
+(a) Interpret the fixed slope $10.47$. What does the subject slope standard deviation $5.92$ add to that statement?
+
+```{r answer-5, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The ML comparison of the two models has $p=7\times 10^{-10}$. What is the null hypothesis? Why was ML used rather than REML for this comparison?
+
+```{r answer-6, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) The estimated correlation between random intercept and random slope is $0.07$. Interpret that number. Does a near-zero correlation mean that a random slope is unnecessary?
+
+```{r answer-7, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(d) Predict the mean reaction time on day 5 for a new subject, and for a subject already in the study. Which prediction uses a BLUP, and which uses only the fixed effects?
+
+```{r answer-8, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p2, eval=FALSE}
+m0 <- lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy, REML = FALSE)
+m1 <- lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy, REML = FALSE)
+# anova(m0, m1)   # ML fits, because the models differ in random effects
+fit <- lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy, REML = TRUE)
+# fixef(fit); ranef(fit)
+# new subject: predict(fit, data.frame(Days = 5), re.form = NA)
+```
+
+# ML or REML?
+
+(a) You want a REML estimate of the variance components in the Orthodont random-intercept model. Which fit do you report, and why?
+
+```{r answer-9, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) You want to test whether sex should interact with age in that model. Should the two models be fitted by ML or by REML for the likelihood-ratio comparison? Why?
+
+```{r answer-10, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) A report says: ``REML $p$-values are always more honest, so every mixed-model test should use REML.'' Critique that sentence.
+
+```{r answer-11, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# Contagious bovine pleuropneumonia: a GLMM odds ratio
+
+`cbpp` records contagious bovine pleuropneumonia in 15 herds over four periods. The binomial GLMM is
+
+```{r p4-print, echo=FALSE}
+fit <- glmer(cbind(incidence, size - incidence) ~ period + (1 | herd),
+             family = binomial, data = cbpp)
+print(round(coef(summary(fit)), 3))
+print(VarCorr(fit), digits = 3)
+```
+
+(a) The period-2 coefficient is $-0.992$. Interpret $\exp(-0.992)=0.371$. Is this a herd-specific odds ratio or a population-average odds ratio?
+
+```{r answer-12, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The herd standard deviation is $0.64$ on the log-odds scale. What does that say about treating the 56 herd-period rows as independent binomial observations?
+
+```{r answer-13, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) A fitted probability from `predict(fit, type = "response")` with `re.form = NULL` and with `re.form = NA` answers different questions. Which one is the probability for a new herd?
+
+```{r answer-14, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p4, eval=FALSE}
+fit <- glmer(cbind(incidence, size - incidence) ~ period + (1 | herd),
+             family = binomial, data = cbpp)
+# exp(fixef(fit)["period2"])
+# predict(fit, newdata, type = "response", re.form = NA)  # new herd
+```
+
+# Critique an independence analysis
+
+A report on `Orthodont` says: ``We fitted `lm(distance ~ age + Sex)` to the 108 measurements. Age is highly significant, so the mixed model is unnecessary. The residual plot looks acceptable, therefore the independence assumption holds.''
+
+(a) Identify two errors.
+
+```{r answer-15, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Write a corrected paragraph of about 70 words.
+
+```{r answer-16, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# AI use statement
+
+```{r answer-ai, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```

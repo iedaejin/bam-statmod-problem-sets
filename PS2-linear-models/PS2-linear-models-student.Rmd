@@ -1,0 +1,200 @@
+---
+title: "Problem Set 2 — Linear Models"
+subtitle: "Statistical Modelling (BAM), IE University — Spring 2027"
+author: "Replace with both student names"
+output:
+  pdf_document:
+    number_sections: true
+---
+
+**Students.** Write both names before knitting.
+
+1. Name:
+2. Name:
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "#>",
+                      fig.width = 6, fig.height = 3.6, fig.align = "center", out.width = "75%")
+options(digits = 5, width = 80)
+```
+
+**Instructions.** Work in pairs; write both names at the top, put each answer in the answer chunk, knit this `.Rmd`, and each student submits their own PDF on Blackboard. Covers sessions 5--8. This set follows the exam philosophy: interpret and justify. A number without a justification is incomplete. Short calculations are allowed; long proofs are not required. Where R is used, a hint or starter chunk is given: complete it, do not leave a blank script. Quantiles may be obtained with R (`qt`, `qf`). Report numbers to a sensible precision and write answers as sentences. GenAI may be used freely; end your submission with an AI use statement (tool, what it did, how you checked it).
+
+# Reading a regression table: Swiss fertility
+
+Fertility in 47 French-speaking Swiss provinces around 1888 (`swiss`): `Fertility` is a standardised fertility measure, `Agriculture` the percentage of males in agriculture, `Education` the percentage of draftees with education beyond primary school, `Catholic` the percentage of Catholics, and `Infant.Mortality` infant mortality. A student fits
+
+```{r p1-print, echo=FALSE}
+fit <- lm(Fertility ~ Agriculture + Education + Catholic + Infant.Mortality, data = swiss)
+print(summary(fit), digits = 4)
+```
+
+(a) Interpret the coefficient of `Education` in context. Include the sign, the units, and the fact that the other three variables are held fixed.
+
+```{r answer-1, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The 95\% interval for the `Education` coefficient is $(-1.28,\ -0.68)$. Check one endpoint from the estimate, the standard error and $t_{42;0.975}=2.018$. Interpret the interval. Does it support a causal claim that more education reduces fertility?
+
+```{r answer-2, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) The $t$-test for `Agriculture` has $p=0.029$. A classmate drops `Agriculture` because ``the other $p$-values are smaller''. Is that a valid reason? What question does the $t$-test for `Agriculture` answer?
+
+```{r answer-3, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(d) The overall $F$ statistic is $24.4$ on $4$ and $42$ degrees of freedom. What hypothesis does this test? Why can the overall $F$ be tiny even if one coefficient is not?
+
+```{r answer-4, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.** The printed table is enough for (a)--(d). If you want to recover a confidence interval yourself:
+
+```{r hint-p1, eval=FALSE}
+fit <- lm(Fertility ~ Agriculture + Education + Catholic + Infant.Mortality, data = swiss)
+# coef(summary(fit)); confint(fit); qt(0.975, df.residual(fit))
+```
+
+# Interaction: tooth growth
+
+`ToothGrowth` records tooth length in guinea pigs given vitamin C as orange juice (`OJ`) or ascorbic acid (`VC`), at doses $0.5$, $1$ and $2$ mg. Dose is a factor. The interaction model is
+
+```{r p2-print, echo=FALSE}
+tg <- ToothGrowth
+tg$dose <- factor(tg$dose)
+fit <- lm(len ~ supp * dose, data = tg)
+print(round(coef(summary(fit)), 3))
+print(anova(lm(len ~ supp + dose, data = tg), fit))
+```
+
+(a) The baseline is `OJ` at dose $0.5$. Interpret the coefficient of `suppVC` and the coefficient of `suppVC:dose2`.
+
+```{r answer-5, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The nested $F$ test of the interaction has $p=0.022$. What does that test compare? Does a significant interaction mean that every dose shows a supplement difference?
+
+```{r answer-6, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) The mean lengths at dose $2$ are $26.06$ (`OJ`) and $26.14$ (`VC`). Reconcile this with the interaction test. What would you report about the supplement effect?
+
+```{r answer-7, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p2, eval=FALSE}
+tg <- ToothGrowth; tg$dose <- factor(tg$dose)
+# tapply(tg$len, list(tg$supp, tg$dose), mean)
+# fit <- lm(len ~ supp * dose, data = tg)
+# anova(lm(len ~ supp + dose, data = tg), fit)
+```
+
+# Diagnostics: stack loss
+
+The `stackloss` data give the stack loss of an industrial plant, with predictors air flow, water temperature and acid concentration ($n=21$). The fitted model is `stack.loss ~ Air.Flow + Water.Temp + Acid.Conc.`
+
+```{r p3-plot, echo=FALSE, fig.height=3.4}
+fit <- lm(stack.loss ~ ., data = stackloss)
+op <- par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+plot(fitted(fit), rstandard(fit), pch = 19, col = "#002C8B",
+     xlab = "Fitted values", ylab = "Standardised residuals", main = "Residuals")
+abline(h = 0, lty = 2)
+plot(hatvalues(fit), cooks.distance(fit), pch = 19, col = "#002C8B",
+     xlab = "Leverage", ylab = "Cook's distance", main = "Influence")
+abline(v = 2 * length(coef(fit)) / nrow(stackloss), lty = 2)
+text(hatvalues(fit), cooks.distance(fit), labels = seq_len(nrow(stackloss)), pos = 3, cex = 0.7)
+par(op)
+```
+
+(a) Observation 21 has Cook's distance $0.69$ and standardised residual $-2.64$. Observation 17 has leverage $0.41$. The rule of thumb for high leverage is $2p/n=0.38$, where $p=4$ includes the intercept. What does each number flag?
+
+```{r answer-8, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Should observation 21 be deleted because Cook's distance is large? What should the analyst do first?
+
+```{r answer-9, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) The residual plot shows no dramatic curve, but the sample is small. Name one limitation of reading these two plots as a full check of the linear-model assumptions.
+
+```{r answer-10, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p3, eval=FALSE}
+fit <- lm(stack.loss ~ ., data = stackloss)
+# cooks.distance(fit); hatvalues(fit); rstandard(fit)
+# 2 * length(coef(fit)) / nrow(stackloss)
+```
+
+# Two selection criteria
+
+For the Swiss fertility model, a student compares
+
+- $M_1$: `Fertility ~ Agriculture + Education + Catholic + Infant.Mortality`
+- $M_2$: `Fertility ~ Education + Catholic`
+
+```{r p4-print, echo=FALSE}
+m1 <- lm(Fertility ~ Agriculture + Education + Catholic + Infant.Mortality, data = swiss)
+m2 <- lm(Fertility ~ Education + Catholic, data = swiss)
+print(data.frame(model = c("M1", "M2"), AIC = AIC(m1, m2)$AIC, BIC = BIC(m1, m2)$BIC,
+                 adjR2 = c(summary(m1)$adj.r.squared, summary(m2)$adj.r.squared)))
+print(anova(m2, m1))
+```
+
+(a) Read AIC and BIC for the two models. Which model does each criterion prefer? Why does BIC penalise $M_1$ more heavily than AIC does?
+
+```{r answer-11, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The nested $F$ test of $M_2$ against $M_1$ is printed above. What does it say? Does a significant $F$ test oblige you to keep $M_1$ for prediction?
+
+```{r answer-12, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) The aim is to describe fertility in these provinces, not to predict a new province. Which model would you report, and what sentence would you write about `Agriculture` and `Infant.Mortality`?
+
+```{r answer-13, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.** `AIC(m1, m2)`, `BIC(m1, m2)`, `anova(m2, m1)`. BIC penalises extra parameters more heavily than AIC when $n=47$.
+
+# Critique a newspaper sentence
+
+A newspaper writes: ``In Swiss provinces, each extra percentage point of men in agriculture causes fertility to fall by $0.15$. The model explains 70\% of fertility, so the remaining variables can be ignored.''
+
+(a) Identify two distinct errors in that sentence, using the fit from Problem 1.
+
+```{r answer-14, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Rewrite the sentence in about 60 words so that a careful reader could defend it.
+
+```{r answer-15, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# AI use statement
+
+```{r answer-ai, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```

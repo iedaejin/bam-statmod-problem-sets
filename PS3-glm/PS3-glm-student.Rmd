@@ -1,0 +1,208 @@
+---
+title: "Problem Set 3 — Generalized linear models"
+subtitle: "Statistical Modelling (BAM), IE University — Spring 2027"
+author: "Replace with both student names"
+output:
+  pdf_document:
+    number_sections: true
+---
+
+**Students.** Write both names before knitting.
+
+1. Name:
+2. Name:
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "#>",
+                      fig.width = 6, fig.height = 3.6, fig.align = "center", out.width = "75%")
+options(digits = 5, width = 80)
+library(MASS)
+```
+
+**Instructions.** Work in pairs; write both names at the top, put each answer in the answer chunk, knit this `.Rmd`, and each student submits their own PDF on Blackboard. Covers sessions 9--12. This set follows the exam philosophy: interpret and justify. A number without a justification is incomplete. Short calculations are allowed; long proofs are not required. Where R is used, a hint or starter chunk is given: complete it, do not leave a blank script. Use unordered factors unless a problem says otherwise. Report numbers to a sensible precision and write answers as sentences. GenAI may be used freely; end your submission with an AI use statement (tool, what it did, how you checked it).
+
+# Oesophageal cancer: odds ratios
+
+`esoph` is a case-control table of oesophageal cancer. Each row has `ncases`, `ncontrols`, age group, alcohol consumption and tobacco consumption. The grouped binomial model is
+
+```{r p1-print, echo=FALSE}
+esoph$agegp <- factor(esoph$agegp, ordered = FALSE)
+esoph$alcgp <- factor(esoph$alcgp, ordered = FALSE)
+esoph$tobgp <- factor(esoph$tobgp, ordered = FALSE)
+fit <- glm(cbind(ncases, ncontrols) ~ agegp + alcgp + tobgp, family = binomial, data = esoph)
+print(round(coef(summary(fit)), 3))
+print(round(exp(cbind(OR = coef(fit), confint.default(fit))), 2))
+```
+
+The baseline is age $25$--$34$, alcohol $0$--$39$ g/day and tobacco $0$--$9$ g/day.
+
+(a) Interpret the odds ratio for alcohol $120+$ g/day. Include the interval, and say what is held fixed.
+
+```{r answer-1, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The tobacco coefficient for $10$--$19$ g/day has $p=0.055$. A classmate concludes that moderate smoking is unrelated to case-control status. Critique that conclusion.
+
+```{r answer-2, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) For a person aged $55$--$64$ who drinks $120+$ g/day and smokes $30+$ g/day, the fitted case probability in this table is $0.936$. Why is this not the probability that such a person in the source population has oesophageal cancer?
+
+```{r answer-3, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(d) The residual deviance is $82.3$ on $76$ degrees of freedom. What does that comparison say, and what does it not say?
+
+```{r answer-4, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.** Ordered factors in `esoph` produce polynomial contrasts, which are hard to interpret. Convert them first.
+
+```{r hint-p1, eval=FALSE}
+esoph$agegp <- factor(esoph$agegp, ordered = FALSE)
+esoph$alcgp <- factor(esoph$alcgp, ordered = FALSE)
+esoph$tobgp <- factor(esoph$tobgp, ordered = FALSE)
+fit <- glm(cbind(ncases, ncontrols) ~ agegp + alcgp + tobgp, family = binomial, data = esoph)
+# exp(cbind(OR = coef(fit), confint.default(fit)))
+# predict(fit, newdata = ..., type = "response")
+# deviance(fit); df.residual(fit)
+```
+
+# Low birth weight: odds, probability and a threshold
+
+`MASS::birthwt` records low birth weight (`low`) and maternal covariates. Fit
+
+`low ~ age + lwt + smoke + race`
+
+with `smoke` and `race` as factors. The baseline is a non-smoking white mother.
+
+```{r p2-print, echo=FALSE}
+bwt <- birthwt
+bwt$smoke <- factor(bwt$smoke)
+bwt$race <- factor(bwt$race)
+fit <- glm(low ~ age + lwt + smoke + race, family = binomial, data = bwt)
+print(round(coef(summary(fit)), 3))
+print(round(exp(cbind(OR = coef(fit), confint.default(fit))), 3))
+```
+
+(a) Interpret the smoking odds ratio $2.87$ and its interval $(1.36,\ 6.05)$.
+
+```{r answer-5, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) For a $23$-year-old smoking white mother with mother's weight $120$, the fitted probability of low birth weight is $0.347$. Why is this not equal to the smoking odds ratio?
+
+```{r answer-6, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) At threshold $0.5$, the classifier flags $16$ of $189$ births as low birth weight and misses $50$ of the $59$ actual low-birth-weight babies. Compute sensitivity and specificity. Why is $0.5$ a poor default here?
+
+```{r answer-7, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(d) If a false negative is more costly than a false positive, should the threshold rise or fall? Justify without inventing a cost ratio that was not given.
+
+```{r answer-8, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p2, eval=FALSE}
+bwt <- birthwt
+bwt$smoke <- factor(bwt$smoke); bwt$race <- factor(bwt$race)
+fit <- glm(low ~ age + lwt + smoke + race, family = binomial, data = bwt)
+# exp(coef(fit)["smoke1"]); predict(fit, newdata, type = "response")
+# p <- fitted(fit); table(pred = as.integer(p >= 0.5), obs = bwt$low)
+```
+
+# School absences: overdispersion
+
+`MASS::quine` records days absent (`Days`) for Australian schoolchildren, with ethnicity, sex, age and learner status.
+
+```{r p3-print, echo=FALSE}
+fit <- glm(Days ~ Eth + Sex + Age + Lrn, family = poisson, data = quine)
+print(round(coef(summary(fit)), 3))
+cat("Residual deviance:", round(deviance(fit), 1), "on", df.residual(fit), "df\n")
+cat("Pearson statistic:", round(sum(residuals(fit, type = "pearson")^2), 1), "\n")
+```
+
+(a) Interpret the Poisson rate ratio for `EthN`, $\exp(-0.534)=0.59$.
+
+```{r answer-9, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) The Pearson statistic is $1830$ on $139$ degrees of freedom. What does this say about the Poisson standard errors and Wald tests in the printed table?
+
+```{r answer-10, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) A negative-binomial fit of the same mean model gives rate ratio $0.57$ for `EthN`, with interval $(0.42,\ 0.76)$, and the sex coefficient is no longer significant. Why can the point estimates stay similar while the tests change?
+
+```{r answer-11, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+**Hint.**
+
+```{r hint-p3, eval=FALSE}
+fit <- glm(Days ~ Eth + Sex + Age + Lrn, family = poisson, data = quine)
+# sum(residuals(fit, type = "pearson")^2) / df.residual(fit)
+qn <- MASS::glm.nb(Days ~ Eth + Sex + Age + Lrn, data = quine)
+# exp(cbind(RR = coef(qn), confint.default(qn)))
+```
+
+# Spot the errors
+
+A report on the birth-weight fit says:
+
+``Smoking increases the probability of low birth weight by $2.87$. The residual deviance is $215$ on $183$ degrees of freedom, so the logistic model is rejected. We classified a birth as low weight when the fitted probability exceeded $0.5$, and the accuracy was 70\%, so the model is useful for screening.''
+
+(a) Identify three errors.
+
+```{r answer-12, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Write a corrected paragraph of about 80 words.
+
+```{r answer-13, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# What a GLM coefficient is not
+
+Answer in short paragraphs. Each answer needs a justification.
+
+(a) Why is a logistic coefficient not a change in probability?
+
+```{r answer-14, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(b) Why does a Poisson rate ratio need an offset when the observation windows have different lengths?
+
+```{r answer-15, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+(c) A Pearson statistic close to the residual degrees of freedom is reassuring. Name one model failure that this comparison can miss.
+
+```{r answer-16, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
+
+# AI use statement
+
+```{r answer-ai, echo=TRUE, comment=NA}
+cat("Replace this text with your answer.\n")
+```
